@@ -4,15 +4,22 @@
 
 ## 一、拉取
 
+
 ```bash
-git clone git@github.com:CoverUp137/daidai-panel-aligo-backup.git
+新建订阅
+名称: 呆呆备份
+类型: 单文件
+URL: https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main/daidai-panel-aligo-backup.py
+定时拉取: 0 12 * * *
+其余留空
 ```
 
-或者只把脚本下到面板的脚本目录：
-
 ```bash
-cd /root/daidai/scripts          # 换成你自己的数据目录/scripts
-wget https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main/daidai-panel-aligo-backup.py
+定时任务--新建任务
+
+名称: 呆呆备份
+执行命令: task downloads/daidai-panel-aligo-backup.py
+定时: * * 6 */2 * *
 ```
 
 数据目录就是 compose 里挂给 `/app/Dumb-Panel` 的那个宿主目录。

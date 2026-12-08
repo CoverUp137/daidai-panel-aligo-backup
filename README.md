@@ -22,7 +22,6 @@ URL: https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main
 定时: * * 6 */2 * *
 ```
 
-数据目录就是 compose 里挂给 `/app/Dumb-Panel` 的那个宿主目录。
 
 ## 二、使用
 

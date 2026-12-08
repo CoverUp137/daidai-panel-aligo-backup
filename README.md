@@ -1,118 +1,69 @@
 # daidai-panel-aligo-backup
 
-呆呆面板 (Daidai Panel) 阿里云盘自动备份脚本。
+把呆呆面板（[linzixuanzz/daidai-panel](https://github.com/linzixuanzz/daidai-panel)）的数据目录打包，上传到阿里云盘。
+清理策略与 [qinglong-backup-v4](https://github.com/CoverUp137/qinglong-backup-v4) 一致：压缩前先清本地旧包，云端按天保留、数量兜底。
 
-> 本项目针对 [linzixuanzz/daidai-panel](https://github.com/linzixuanzz/daidai-panel) 的目录结构进行了适配。
-
-## 功能特性
-
-- ☁️ **阿里云盘自动上传** — 备份完成后自动同步到阿里云盘指定目录
-- 🗑️ **自动清理** — 本地 + 云端同步保留最新 N 份备份，超量自动删除旧备份
-- 📦 **完整数据备份** — 打包整个 `Dumb-Panel` 数据目录（SQLite 数据库、脚本、依赖、JWT 密钥等）
-- 🔕 **日志排除** — 默认排除 `logs/` 和 `backups/` 目录，避免备份体积过大和循环备份
-- 📱 **消息推送** — 支持呆呆面板内置通知渠道（Bark、Telegram、Server酱、企业微信等）
-- ⚙️ **环境变量配置** — 所有关键参数均可通过环境变量自定义
-
-## 安装使用
-
-### 1. 下载脚本
-
-将 `dd_backup.py` 放入呆呆面板的脚本目录（通常是挂载的 `./Dumb-Panel/scripts/`）：
+## 一、拉取
 
 ```bash
-# 宿主机操作，假设你的 docker-compose 挂载了 ./Dumb-Panel在root目录
-cd /root/Dumb-Panel/scripts
-wget https://gh.0507.dpdns.org/https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main/dd_backup.py
+git clone git@github.com:CoverUp137/daidai-panel-aligo-backup.git
 ```
 
-### 2. 创建定时任务
+或者只把脚本下到面板的脚本目录：
 
-在呆呆面板 **定时任务** 中新建任务，执行会自动补全依赖：
-
-- **名称**：阿里云盘自动备份
-- **命令**：`task daidai-panel-aligo-backup.py`
-- **定时规则**：`0 2 * * *`（每天凌晨 2 点）
-
-### 3. [可选]手动安装依赖
-
-在呆呆面板 **依赖管理** 中添加 Python 依赖：
-
-```
-aligo
+```bash
+cd /root/daidai/scripts          # 换成你自己的数据目录/scripts
+wget https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main/daidai-panel-aligo-backup.py
 ```
 
-或进入容器执行：
+数据目录就是 compose 里挂给 `/app/Dumb-Panel` 的那个宿主目录。
+
+## 二、使用
+
+1. 装依赖：面板「依赖管理」里加 `aligo`，或
 
 ```bash
 docker exec -it daidai-panel pip install aligo
 ```
 
+2. 新建任务，命令填 `task daidai-panel-aligo-backup.py`，定时规则 `0 2 * * *`
+3. 首次运行会打印扫码链接，用阿里云盘 App 扫一下，凭证随后自动保存
 
-### 4. 首次运行
+## 三、变量
 
-首次执行会触发阿里云盘扫码登录：
+写在数据目录根下的 `config.sh`（容器内即 `/app/Dumb-Panel/config.sh`），全部可选，不写就用默认值：
 
+```bash
+export DD_KEEP_DAYS=30
+export DD_MAX_FILES=0
+export DD_KEEP_LOCAL=1
+export DD_PREFIX=daidai-panel
+export DD_ALI_FOLDER=daidai-panel-backups
+export DD_BACKUPS_PATH=backups
+export DD_EXTRA_EXCLUDE=
 ```
-登录阿里云盘
-请手动复制以下链接，打开阿里网盘App扫描登录
-https://cli.im/api/qrcode/code?text=xxx
-```
 
-如需要自建扫码，请看这里 
-- [i207M/qr-code-worker](https://github.com/i207M/qr-code-worker)
-
-
-复制链接到浏览器，用阿里云盘 App 扫码即可完成授权。授权信息会自动保存，后续无需重复登录。
-
-
-### 5. 配置环境变量（可选）
-
-在呆呆面板 **环境变量** 中添加以下变量（均为可选，不填则使用默认值）：
-
-| 变量名 | 说明 | 默认值 |
+| 变量 | 默认 | 说明 |
 |---|---|---|
-| `DD_EXCLUDE_NAMES` | 排除的目录名（逗号分隔） | `logs,backups` |
-| `DD_BACKUPS_PATH` | 本地备份存放子目录 | `backups` |
-| `DD_MAX_FILES` | 最大保留备份数量（本地+云端） | `5` |
-| `DD_ALI_FOLDER` | 阿里云盘目标目录名 | `daidai-panel-backups` |
+| `DD_KEEP_DAYS` | `30` | 云端按天保留，`<=0` 不按天清 |
+| `DD_MAX_FILES` | `0` | 云端数量兜底，`0` 不限；上传前校验，设 N 则上传后是 N+1 |
+| `DD_KEEP_LOCAL` | `1` | `1`=本地留当次包；`0`=上传后不留 |
+| `DD_PREFIX` | `daidai-panel` | 包名前缀：`daidai-panel_20261209_020000.tar.gz` |
+| `DD_ALI_FOLDER` | `daidai-panel-backups` | 云盘目录名 |
+| `DD_BACKUPS_PATH` | `backups` | 本地备份目录，相对数据目录 |
+| `DD_EXTRA_EXCLUDE` | 空 | 追加排除，见下 |
+| `DD_EXCLUDE_NAMES` | `logs,backups` | 覆盖默认排除名单，一般不用 |
 
+`DD_EXTRA_EXCLUDE` 三种写法，路径相对数据目录（不用写 `Dumb-Panel/`），分隔符逗号/空格/中文逗号都行：
 
-## 备份内容说明
+- 目录名 `cache` → 任意层级同名目录都跳过
+- 路径 `scripts/debug` → 只跳过这个目录及其子树
+- 通配 `scripts/data_*` → 结尾 `*` 前缀匹配
 
-脚本会打包整个 `/app/Dumb-Panel` 目录，包含：
+注释请单独占一行。
 
-```
-Dumb-Panel/
-├── daidai.db          # SQLite 数据库（所有面板数据）
-├── .jwt_secret        # JWT 密钥（登录凭证）
-├── panel.log          # 面板运行日志
-├── deps/              # Python / Node.js 依赖
-├── scripts/           # 脚本文件
-├── logs/              # 任务执行日志（默认排除）
-└── backups/           # 历史备份（默认排除）
-```
+## 说明
 
-> 默认排除 `logs/` 和 `backups/`，如需备份日志可修改 `DD_EXCLUDE_NAMES` 变量。
-
-## 自动清理机制
-
-当本地备份数量超过 `DD_MAX_FILES` 时：
-
-1. 按文件**创建时间**排序，从最旧的开始删除
-2. **本地文件删除的同时，会同步删除阿里云盘上的同名文件**
-3. 最终本地和云端始终保持相同的最新 N 份备份
-
-## 注意事项
-
-1. **数据目录检测**：脚本优先检测 `/app/Dumb-Panel/`，如果未检测到会尝试当前目录下的 `./Dumb-Panel`
-2. **阿里云盘 API**：基于 `aligo` 库，登录凭证保存在容器内，重建容器需重新扫码
-3. **备份体积**：如果 `scripts/` 目录脚本很多，或 `deps/` 依赖很大，建议适当调高 `DD_MAX_FILES` 或定期手动清理
-4. **与面板自带备份的区别**：呆呆面板已内置定时备份（一键导出/恢复），本脚本的优势是**自动上传到阿里云盘做异地备份**
-
-## 开源协议
-仅供学习交流使用。
-
-## 相关项目
-
-- [linzixuanzz/daidai-panel](https://github.com/linzixuanzz/daidai-panel) — 呆呆面板官方仓库
-- [foyoux/aligo](https://github.com/foyoux/aligo) — 阿里云盘 Python SDK
+- 备份目录 `backups/` 与面板自带备份共用，脚本会清掉其中所有 `*.tar.gz`（面板自己生成的是 `.tgz`/`.enc`，不受影响）
+- 没有 `notify` 模块，推送请用面板任务的通知渠道
+- `aligo` 的登录凭证存在容器内，重建容器需要重新扫码

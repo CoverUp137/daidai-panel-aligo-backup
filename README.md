@@ -19,8 +19,7 @@ URL: https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main
 
 ## 二、使用
 
-1. 装依赖：面板「依赖管理」里加 `aligo`，或
-
+1. 装依赖：面板「依赖管理」里Python3加 `aligo`依赖
 
 2. 新建任务
 ```bash

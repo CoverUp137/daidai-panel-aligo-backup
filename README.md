@@ -14,6 +14,15 @@ URL: https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main
 其余留空
 ```
 
+
+
+
+## 二、使用
+
+1. 装依赖：面板「依赖管理」里加 `aligo`，或
+
+
+2. 新建任务
 ```bash
 定时任务--新建任务
 
@@ -21,17 +30,6 @@ URL: https://raw.githubusercontent.com/CoverUp137/daidai-panel-aligo-backup/main
 执行命令: task downloads/daidai-panel-aligo-backup.py
 定时: * * 6 */2 * *
 ```
-
-
-## 二、使用
-
-1. 装依赖：面板「依赖管理」里加 `aligo`，或
-
-```bash
-docker exec -it daidai-panel pip install aligo
-```
-
-2. 新建任务，命令填 `task daidai-panel-aligo-backup.py`，定时规则 `0 2 * * *`
 3. 首次运行会打印扫码链接，用阿里云盘 App 扫一下，凭证随后自动保存
 
 ## 三、变量

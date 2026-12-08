@@ -1,7 +1,6 @@
 # daidai-panel-aligo-backup
 
 把呆呆面板（[linzixuanzz/daidai-panel](https://github.com/linzixuanzz/daidai-panel)）的数据目录打包，上传到阿里云盘。
-清理策略与 [qinglong-backup-v4](https://github.com/CoverUp137/qinglong-backup-v4) 一致：压缩前先清本地旧包，云端按天保留、数量兜底。
 
 ## 一、拉取
 
